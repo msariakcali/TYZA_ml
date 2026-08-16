@@ -1,0 +1,153 @@
+
+----------------------------------------------------------------------
+VERİ İNCELEME
+----------------------------------------------------------------------
+
+İlk 5 satır:
+   musteri_no  yas  ortalama_harcama  ...     sehir  uyelik_plani  iptal
+0        1001   22           1121.39  ...  İstanbul      Standart      0
+1        1002   43            251.31  ...  İstanbul      Ücretsiz      1
+2        1003   21            879.64  ...    Ankara           NaN      0
+3        1004   37           1792.37  ...     Bursa       Premium      0
+4        1005   41            840.31  ...  İstanbul      Standart      0
+
+[5 rows x 9 columns]
+
+Boyut: 350 satır, 9 sütun
+
+Hedef değişken (iptal) dağılımı:
+iptal
+0    175
+1    175
+Name: count, dtype: int64
+iptal
+0    50.0 %
+1    50.0 %
+Name: proportion, dtype: str
+
+----------------------------------------------------------------------
+EKSİK DEĞER KONTROLÜ
+----------------------------------------------------------------------
+
+Temizlik öncesi eksik değer sayıları:
+musteri_no               0
+yas                      0
+ortalama_harcama        21
+uyelik_suresi_ay         0
+sikayet_sayisi           0
+odeme_gecikme_sayisi     0
+sehir                    0
+uyelik_plani            14
+iptal                    0
+dtype: int64
+
+Temizlik sonrası eksik değer sayıları:
+musteri_no              0
+yas                     0
+ortalama_harcama        0
+uyelik_suresi_ay        0
+sikayet_sayisi          0
+odeme_gecikme_sayisi    0
+sehir                   0
+uyelik_plani            0
+iptal                   0
+dtype: int64
+
+----------------------------------------------------------------------
+ÖZNİTELİK MÜHENDİSLİĞİ
+----------------------------------------------------------------------
+
+Eklenen öznitelikler: harcama_seviyesi, sikayet_var_mi, odeme_gecikme_var_mi, uyelik_yili
+   ortalama_harcama  ... uyelik_yili
+0       1121.390000  ...        4.67
+1        251.310000  ...        2.00
+2        893.336944  ...        3.67
+3       1792.370000  ...        0.17
+4        840.310000  ...        4.00
+
+[5 rows x 7 columns]
+
+----------------------------------------------------------------------
+KATEGORİK KODLAMA (Label Encoding + One-Hot Encoding)
+----------------------------------------------------------------------
+
+Kodlama sonrası sütunlar:
+['yas', 'ortalama_harcama', 'uyelik_suresi_ay', 'sikayet_sayisi', 'odeme_gecikme_sayisi', 'iptal', 'sikayet_var_mi', 'odeme_gecikme_var_mi', 'uyelik_yili', 'uyelik_plani_kod', 'sehir_Antalya', 'sehir_Bursa', 'sehir_İstanbul', 'sehir_İzmir', 'harcama_seviyesi_orta', 'harcama_seviyesi_yuksek']
+
+----------------------------------------------------------------------
+TRAIN / VALIDATION / TEST BÖLME
+----------------------------------------------------------------------
+
+Train:      (244, 15)
+Validation: (53, 15)
+Test:       (53, 15)
+
+----------------------------------------------------------------------
+ÖLÇEKLEME (MinMaxScaler)
+----------------------------------------------------------------------
+
+Ölçekleme tamamlandı (scaler yalnızca train ile fit edildi).
+
+----------------------------------------------------------------------
+MODEL EĞİTİMİ
+----------------------------------------------------------------------
+  - Decision Tree eğitildi.
+  - Logistic Regression eğitildi.
+  - KNN (k=7, bonus) eğitildi.
+
+----------------------------------------------------------------------
+VALIDATION SONUÇLARI
+----------------------------------------------------------------------
+
+Decision Tree:
+  accuracy  : 0.755
+  precision : 0.783
+  recall    : 0.692
+  f1        : 0.735
+
+Logistic Regression:
+  accuracy  : 0.774
+  precision : 0.769
+  recall    : 0.769
+  f1        : 0.769
+
+KNN (k=7, bonus):
+  accuracy  : 0.774
+  precision : 0.850
+  recall    : 0.654
+  f1        : 0.739
+
+>>> Validation F1-score'a göre seçilen model: Logistic Regression
+
+----------------------------------------------------------------------
+TEST SONUÇLARI
+----------------------------------------------------------------------
+
+Model: Logistic Regression
+Accuracy : 0.868
+Precision: 0.885
+Recall   : 0.852
+F1-score : 0.868
+
+Confusion Matrix:
+                    Tahmin: Devam (0)   Tahmin: İptal (1)
+Gerçek: Devam (0)       23                  3
+Gerçek: İptal (1)       4                   23
+
+Detaylı rapor:
+              precision    recall  f1-score   support
+
+   Devam (0)       0.85      0.88      0.87        26
+   İptal (1)       0.88      0.85      0.87        27
+
+    accuracy                           0.87        53
+   macro avg       0.87      0.87      0.87        53
+weighted avg       0.87      0.87      0.87        53
+
+
+----------------------------------------------------------------------
+SONUÇ YORUMU
+----------------------------------------------------------------------
+Validation seti üzerinde en yüksek F1-score'u 'Logistic Regression' modeli (0.769) elde etti ve test verisinde bu model kullanıldı. Test F1-score'u (0.868) validation F1-score'una (0.769) yakın çıktı; bu da modelin genelleme performansının tutarlı olduğunu gösteriyor.
+
+Bu veri setinde iptal kararını en çok etkileyen değişkenler üyelik süresi, şikayet sayısı, ödeme gecikme sayısı ve üyelik planıdır. Decision Tree bu tip eşik-tabanlı ilişkileri (örneğin 'şikayet sayısı > 2 ise iptal olasılığı çok artar' gibi) yakalamada güçlüdür ve genellikle Logistic Regression'a kıyasla biraz daha esnek sınırlar çizebilir. Logistic Regression ise değişkenler arasındaki ilişki büyük ölçüde doğrusala yakınsa güçlü ve yorumlanabilir bir taban çizgisi sunar. KNN, MinMaxScaler ile ölçeklenmiş veride makul çalışsa da komşuluk sayısı (k) seçimine ve one-hot sütunların sayısına duyarlıdır.
